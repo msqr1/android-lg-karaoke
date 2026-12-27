@@ -1,0 +1,25 @@
+= android-lg-karaoke
+
+Android phone as microphone that plays to a rooted LG TV via WiFi for karaoke.
+
+* Learn https://rust-lang.org[Rust].
+* Review socket programming (https://github.com/msqr1/Squares-playground[last time] was 2023).
+* Excuse to not buy a real microphone.
+* Make a rooted LG TV more useful
+* Cool project!
+
+== Android phone
+The binary on the phone listens to the microphone and sends audio over WiFi.
+For usage, run it with https://termux.dev/en/[Termux], make sure to allow microphone access.
+For development, use ADB:
+[source,bash,attributes]
+----
+cargo ndk -t arm64-v8a b --bin android_mic
+adb push target/aarch64-linux-android/debug/android_mic /data/local/tmp/android_mic
+adb shell /data/local/tmp/android_mic
+----
+
+== Rooted LG TV
+The binary on the rooted LG TV runs in the background, receives audio from the phone and plays it
+out from the TV speaker.
+For usage, run it with https://github.com/gprot42/webos-terminal[webOS Terminal].
