@@ -1,0 +1,9 @@
+[package]
+name = "lg-mixer"
+description = "Rooted LG TV background that receives audio, mixes, and plays it."
+version.workspace = true
+readme.workspace = true
+repository.workspace = true
+license.workspace = true
+publish.workspace = true
+edition.workspace = true

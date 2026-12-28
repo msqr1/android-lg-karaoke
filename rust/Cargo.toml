@@ -1,0 +1,14 @@
+[workspace]
+resolver = "3"
+members = [
+  "crates/android-mic",
+  "crates/lg-mixer",
+]
+
+[workspace.package]
+version = "0.1.0"
+readme = "../README.adoc"
+repository = "https://github.com/msqr1/android-lg-karaoke"
+license = "MIT"
+publish = false
+edition = "2024"
