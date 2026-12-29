@@ -50,6 +50,6 @@ of current playback.
 ├── libs                # Reusable native components
 │   ├── android-mic     # Android frontend integration
 │   └── protocol        # Shared networking protocol
-└── sys                 # Headless (CLI) frontends
+└── sys                 # Headless (CLI) things
     └── lg-mixer        # Rooted LG TV daemon
 ---
