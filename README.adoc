@@ -1,4 +1,4 @@
-= android-lg-karaoke
+= Android-LG Karaoke
 
 Android phone as microphone that plays to a rooted LG TV via WiFi for karaoke.
 
