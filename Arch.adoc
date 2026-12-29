@@ -1,0 +1,55 @@
+= Karaoke System Architecture
+:toc:
+
+== Overview
+
+A low-latency wireless karaoke microphone system.
+
+The Android application captures microphone audio and transmits it to a rooted LG webOS television
+running a native Rust daemon.
+
+The TV daemon receives microphone streams, processes and mixes them, and outputs them independently
+of current playback.
+
+== Connection Management
+* The TV owns the authoritative session registry.
+* The first connected phone becomes master.
+* The master approves subsequent connections.
+* When the master disconnects, the next connected phone becomes master.
+* The TV continues managing all audio sessions independently.
+
+== Audio Processing
+* Audio capture occurs on Android.
+* Audio transmission uses UDP.
+* Audio reception and mixing occur on the TV.
+* Microphone effects are controlled remotely.
+* Current audio playback remains independent.
+
+== Platform Responsibilities
+
+=== Android phones
+* Kotlin and Jetpack Compose UI.
+* QR scanning.
+* Pairing and connection management.
+* Microphone capture.
+* Rust audio sender.
+
+=== Rooted LG TV
+* Native Rust daemon.
+* QR generation.
+* Pairing and session management.
+* UDP audio receiver.
+* Central audio mixer.
+* Native TV audio output.
+
+== Code structure
+[source]
+---
+├── apps                # Graphical (GUI) frontends
+│   └── android         # Android frontend
+├── libs                # Reusable native components
+│   ├── android-mic     # Android frontend integration
+│   └── protocol        # Shared networking protocol
+└── sys                 # Headless (CLI) frontends
+    └── lg-mixer        # Rooted LG TV daemon
+---

@@ -1,6 +1,6 @@
 [package]
-name = "lg-mixer"
-description = "Rooted LG TV background that receives audio, mixes, and plays it."
+name = "protocol"
+description = "Shared protocol definitions"
 version.workspace = true
 readme.workspace = true
 repository.workspace = true

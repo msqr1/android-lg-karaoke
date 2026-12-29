@@ -1,0 +1,1 @@
+fn android_main() {}

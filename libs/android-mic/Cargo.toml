@@ -1,6 +1,6 @@
 [package]
 name = "android-mic"
-description = "Android phone app using microphone and sends audio over WiFi."
+description = "Android phone app."
 version.workspace = true
 readme.workspace = true
 repository.workspace = true

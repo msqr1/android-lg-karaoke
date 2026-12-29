@@ -3,22 +3,16 @@
 Android phone as microphone that plays to a rooted LG TV via WiFi for karaoke.
 
 * Learn https://rust-lang.org[Rust] and https://kotlinlang.org[Kotlin].
-* Learn Android native app development.
+* Learn Android app development.
 * Learn webOS native app development.
 * Review socket programming (https://github.com/msqr1/Squares-playground[last time] was 2023).
 
 == Android phone
-Android phone app listening to the microphone and sends audio over WiFi.
-For usage, run it with https://termux.dev/en/[Termux], make sure to allow microphone access.
-For development, use ADB:
-[source,bash]
-----
-cargo ndk -t arm64-v8a b --bin android_mic
-adb push target/aarch64-linux-android/debug/android_mic /data/local/tmp/android_mic
-adb shell /data/local/tmp/android_mic
-----
+Android phone app listening to the microphone and sends audio over LAN WiFi.
 
 == Rooted LG TV
-The background binary on the rooted LG TV receiving audio from the phone, mixes and plays it out
+Rooted LG TV daemon receiving audio from the phone, mixes and plays it out
 speakers.
-For usage, run it with https://github.com/gprot42/webos-terminal[webOS Terminal].
+For usage, copy it through SSH and run with
+https://github.com/gprot42/webos-terminal[webOS Terminal].
+If you need help, use `-h` or `--help`.

@@ -1,8 +1,9 @@
 [workspace]
 resolver = "3"
 members = [
-  "crates/android-mic",
-  "crates/lg-mixer",
+  "libs/android-mic",
+  "sys/lg-mixer",
+  "libs/protocol",
 ]
 
 [workspace.package]
