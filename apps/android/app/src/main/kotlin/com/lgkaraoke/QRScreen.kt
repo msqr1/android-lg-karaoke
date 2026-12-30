@@ -2,8 +2,10 @@ package com.lgkaraoke
 
 import androidx.camera.compose.*
 import androidx.camera.core.*
+import androidx.camera.core.featuregroup.*
 import androidx.camera.core.resolutionselector.*
 import androidx.camera.lifecycle.*
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -20,7 +22,6 @@ import androidx.compose.ui.platform.*
 import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.util.*
-import androidx.compose.animation.core.*
 import androidx.compose.ui.input.pointer.*
 import androidx.lifecycle.*
 import androidx.lifecycle.compose.*
@@ -64,7 +65,7 @@ fun ShutterButton(
       .clickable(
         enabled = enabled,
         interactionSource = interactionSource,
-        indication = null, // keeps the clean inner-shrink feel without extra ripple clutter
+        indication = null,
         onClick = onClick,
       ),
     contentAlignment = Alignment.Center,
@@ -84,7 +85,7 @@ class QRViewModel : ViewModel() {
   val surfaceReqs: StateFlow<SurfaceRequest?> = _surfaceReqs.asStateFlow()
   private val photoUseCase = ImageCapture.Builder().build()
   private val useCases = listOf(
-    Preview.Builder().build() {
+    Preview.Builder().build().apply {
       setSurfaceProvider { newSurfaceRequest ->
         _surfaceReqs.value = newSurfaceRequest
       }
@@ -119,9 +120,7 @@ class QRViewModel : ViewModel() {
     }
   }
 
-  fun takeAndProcessPhoto() {
-
-  }
+  fun takeAndProcessPhoto() {}
 }
 
 
@@ -162,7 +161,7 @@ fun QRScreen(v: QRViewModel, modifier: Modifier = Modifier) {
       contentAlignment = Alignment.Center,
     ) {
       ShutterButton(
-        size = lerpClampDp(maxHeight, 60.dp, 75.dp),
+        size = lerpClampDp(maxHeight, 65.dp, 80.dp),
         onClick = {},
       )
     }

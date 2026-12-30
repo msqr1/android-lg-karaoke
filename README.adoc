@@ -1,14 +1,14 @@
-= Android-LG Karaoke
+= LG PhoneMic
 
-Android phone as microphone that plays to a rooted LG TV via WiFi for karaoke.
+Phone as microphone that plays to a rooted LG TV via WiFi for karaoke.
 
-* Learn https://rust-lang.org[Rust] and https://kotlinlang.org[Kotlin].
-* Learn Android app development.
+* Learn mobile app development with native backing.
 * Learn webOS native app development.
 * Review socket programming (https://github.com/msqr1/Squares-playground[last time] was 2023).
 
-== Android phone
-Android phone app listening to the microphone and sends audio over LAN WiFi.
+== Phone
+Supported: Android
+Phone app listening to the microphone and sends audio over LAN WiFi.
 
 == Rooted LG TV
 Rooted LG TV daemon receiving audio from the phone, mixes and plays it out

@@ -1,6 +1,6 @@
 [package]
-name = "android-mic"
-description = "Android phone app."
+name = "android-native"
+description = "Native backing of Android frontend"
 version.workspace = true
 readme.workspace = true
 repository.workspace = true

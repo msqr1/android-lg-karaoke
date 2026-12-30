@@ -47,7 +47,7 @@ fun HomeScreen(
         launcher.launch(Manifest.permission.CAMERA)
       }
     }) {
-      Text("Scan QR to pair")
+      Text("Scan QR to connect")
     }
   }
 }

@@ -1,10 +1,6 @@
 [workspace]
 resolver = "3"
-members = [
-  "libs/android-mic",
-  "sys/lg-mixer",
-  "libs/protocol",
-]
+members = ["libs/android-native", "sys/lg-mixer", "libs/protocol"]
 
 [workspace.package]
 version = "0.1.0"
