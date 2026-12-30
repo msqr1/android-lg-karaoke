@@ -27,15 +27,18 @@ android {
   }
 }
 
-// CameraX version used by all CameraX dependencies
-val cameraXVer = "1.7.0"
+
 
 dependencies {
+  val cameraXVer = "1.7.0"
+  val lifecycleVer = "2.11.1"
+
   // CameraX
-  implementation("androidx.camera:camera-core:$cameraXVer")
-  implementation("androidx.camera:camera-camera2:$cameraXVer")
-  implementation("androidx.camera:camera-lifecycle:$cameraXVer")
-  implementation("androidx.camera:camera-view:$cameraXVer")
+  implementation("androidx.camera:camera-core:${cameraXVer}")
+  implementation("androidx.camera:camera-camera2:${cameraXVer}")
+  implementation("androidx.camera:camera-lifecycle:${cameraXVer}")
+  implementation("androidx.camera:camera-view:${cameraXVer}")
+  implementation("androidx.camera:camera-compose:${cameraXVer}")
 
   // Jetpack Compose
   implementation(platform("androidx.compose:compose-bom:2026.12.00"))
@@ -49,7 +52,8 @@ dependencies {
   implementation("androidx.datastore:datastore-preferences:1.3.0")
 
   // Lifecycle and ViewModel
-  implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
+  implementation("androidx.lifecycle:lifecycle-viewmodel-compose:${lifecycleVer}")
+  implementation("androidx.lifecycle:lifecycle-runtime-compose:${lifecycleVer}")
 
   // Debugging and Development
   debugImplementation("androidx.compose.ui:ui-tooling")
