@@ -12,9 +12,6 @@ import androidx.camera.core.SurfaceRequest
 import androidx.camera.core.featuregroup.GroupableFeature
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.lifecycle.awaitInstance
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -46,10 +43,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -76,22 +73,11 @@ fun ShutterButton(
   ringColor: Color = MaterialTheme.colorScheme.primary,
   innerColor: Color = MaterialTheme.colorScheme.primary,
   size: Dp = 75.dp,
-  ringWidthFrac: Float = 0.1f,
+  ringWidthFrac: Float = 0.08f,
   gapFrac: Float = 0.04f,
 ) {
   val interactionSource = remember { MutableInteractionSource() }
   val isPressed by interactionSource.collectIsPressedAsState()
-
-  val innerScale by animateFloatAsState(
-    targetValue = if (isPressed) (1f - 2f * (ringWidthFrac + gapFrac)) else 1f,
-    animationSpec =
-      spring(
-        dampingRatio = Spring.DampingRatioLowBouncy,
-        stiffness = Spring.StiffnessMedium,
-      ),
-    label = "shutterInnerScale",
-  )
-
   val effectiveRing = if (enabled) ringColor else ringColor.copy(alpha = 0.38f)
   val effectiveInner = if (enabled) innerColor else innerColor.copy(alpha = 0.38f)
 
@@ -113,7 +99,7 @@ fun ShutterButton(
       modifier =
         Modifier
           .fillMaxSize()
-          .scale(innerScale)
+          .scale(if (isPressed) (1f - 2f * (ringWidthFrac + gapFrac)) else 1f)
           .clip(CircleShape)
           .background(effectiveInner),
     )
@@ -145,9 +131,7 @@ suspend fun captureImgProxy(
     )
   }
 
-class QRViewModel(
-  private val onConnected: () -> Unit,
-) : ViewModel() {
+class QRViewModel : ViewModel() {
   private val _surfaceReqs = MutableStateFlow<SurfaceRequest?>(null)
   val surfaceReqs: StateFlow<SurfaceRequest?> = _surfaceReqs.asStateFlow()
 
@@ -156,7 +140,8 @@ class QRViewModel(
       .Builder()
       .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
       .build()
-  val sessionCfg =
+
+  private val sessionCfg =
     SessionConfig(
       useCases =
         listOf(
@@ -192,12 +177,14 @@ class QRViewModel(
   }
 
   private val scanner =
-    BarcodeScanning.getClient(
-      BarcodeScannerOptions
-        .Builder()
-        .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
-        .build(),
-    )
+    lazy {
+      BarcodeScanning.getClient(
+        BarcodeScannerOptions
+          .Builder()
+          .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+          .build(),
+      )
+    }
 
   private val _status = MutableStateFlow("")
   val status: StateFlow<String> = _status.asStateFlow()
@@ -205,7 +192,7 @@ class QRViewModel(
   private val _processing = MutableStateFlow(false)
   val processing: StateFlow<Boolean> = _processing.asStateFlow()
 
-  fun takeAndProcessPhoto() {
+  fun takeAndProcessPhoto(onConnected: () -> Unit) {
     if (_processing.value) return
 
     viewModelScope.launch {
@@ -222,7 +209,7 @@ class QRViewModel(
               imgProxy.close()
             }
           }
-        val qrCodes = scanner.process(InputImage.fromBitmap(bitmap, rotation)).await()
+        val qrCodes = scanner.value.process(InputImage.fromBitmap(bitmap, rotation)).await()
         if (qrCodes.isEmpty()) {
           _status.value = "No QR code found. Please retry."
           return@launch
@@ -236,11 +223,12 @@ class QRViewModel(
             return@launch
           }
         // Do rust stuff
+        _status.value = ""
         onConnected()
       } catch (e: ImageCaptureException) {
-        _status.value = "${e.message ?: "Capture failed"}. Please retry."
+        _status.value = "${e.message ?: "Capture failed."} Please retry."
       } catch (e: Exception) {
-        _status.value = "${e.message ?: "QR scan failed"}. Please retry."
+        _status.value = "${e.message ?: "QR scan failed."} Please retry."
       } finally {
         _processing.value = false
       }
@@ -249,23 +237,16 @@ class QRViewModel(
 
   override fun onCleared() {
     super.onCleared()
-    scanner.close()
-  }
-
-  class Factory(
-    private val onConnected: () -> Unit,
-  ) : ViewModelProvider.Factory {
-    @Suppress("UNCHECKED_CAST")
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-      require(modelClass.isAssignableFrom(QRViewModel::class.java))
-      return QRViewModel(onConnected) as T
+    if (scanner.isInitialized()) {
+      scanner.value.close()
     }
   }
 }
 
 @Composable
 fun QRScreen(
-  v: QRViewModel,
+  v: QRViewModel = viewModel(),
+  onConnected: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val surfaceRequest by v.surfaceReqs.collectAsStateWithLifecycle()
@@ -282,7 +263,13 @@ fun QRScreen(
     modifier,
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    Box(modifier = Modifier.fillMaxWidth().aspectRatio(1f)) {
+    Box(
+      modifier =
+        Modifier
+          .fillMaxWidth()
+          .aspectRatio(1f)
+          .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+    ) {
       surfaceRequest?.let { req ->
         CameraXViewfinder(
           contentScale = ContentScale.Crop,
@@ -307,9 +294,11 @@ fun QRScreen(
       contentAlignment = Alignment.Center,
     ) {
       ShutterButton(
-        size = lerpClampDp(maxHeight, 67.dp, 77.dp),
+        size = lerpClampDp(maxHeight, 70.dp, 80.dp),
         enabled = !processing,
-        onClick = v::takeAndProcessPhoto,
+        onClick = {
+          (v::takeAndProcessPhoto)(onConnected)
+        },
       )
     }
   }

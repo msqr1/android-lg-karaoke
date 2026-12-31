@@ -2,9 +2,10 @@ package com.lgphonemic
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,21 +21,23 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import kotlinx.serialization.Serializable
 
-sealed interface Screen {
-  data object Home : Screen
+@Serializable data object HomeRoute
 
-  data object QR : Screen
+@Serializable data object QRRoute
 
-  data object Mic : Screen
+@Serializable data object MicRoute
 
-  data object Settings : Screen
-}
+@Serializable data object SettingsRoute
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
@@ -42,31 +45,28 @@ class MainActivity : ComponentActivity() {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
     setContent {
-      val backStack = rememberSaveable { mutableStateListOf<Screen>(Screen.Home) }
-      val canNavigateBack = backStack.size > 1
-      val back = {
-        if (canNavigateBack) {
-          backStack.removeAt(backStack.lastIndex)
-        }
-      }
-      BackHandler(enabled = canNavigateBack) { back() }
       Themed {
+        val navCtrlr = rememberNavController()
+        val currEntry by navCtrlr.currentBackStackEntryAsState()
+        val currDst = currEntry?.destination
+        val canNavigateBack = currDst?.hasRoute<HomeRoute>() != true
         Scaffold(
           topBar = {
             TopAppBar(
               title = {
                 val label =
-                  when (backStack.last()) {
-                    Screen.Home -> "LG PhoneMic"
-                    Screen.QR -> "Scan QR"
-                    Screen.Mic -> "Microphone"
-                    Screen.Settings -> "Settings"
+                  when {
+                    currDst?.hasRoute<HomeRoute>() == true -> "LG PhoneMic"
+                    currDst?.hasRoute<QRRoute>() == true -> "Scan QR"
+                    currDst?.hasRoute<MicRoute>() == true -> "Microphone"
+                    currDst?.hasRoute<SettingsRoute>() == true -> "Settings"
+                    else -> "LG PhoneMic"
                   }
                 Text(label, textAlign = TextAlign.Center)
               },
               navigationIcon = {
                 if (canNavigateBack) {
-                  IconButton(onClick = { back() }) {
+                  IconButton(onClick = { navCtrlr.popBackStack() }) {
                     Icon(
                       imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                       contentDescription = "Navigate back",
@@ -75,8 +75,10 @@ class MainActivity : ComponentActivity() {
                 }
               },
               actions = {
-                if (backStack.last() != Screen.Settings) {
-                  IconButton(onClick = { backStack.add(Screen.Settings) }) {
+                if (currDst?.hasRoute<SettingsRoute>() != true) {
+                  IconButton(
+                    onClick = { navCtrlr.navigate(SettingsRoute) { launchSingleTop = true } },
+                  ) {
                     Icon(
                       imageVector = Icons.Filled.Settings,
                       contentDescription = "Open settings",
@@ -100,39 +102,45 @@ class MainActivity : ComponentActivity() {
                   .weight(0.9f)
                   .fillMaxHeight(),
             ) {
-              val screenModifier = Modifier.fillMaxSize()
-              when (backStack.last()) {
-                Screen.Home -> {
+              NavHost(
+                navController = navCtrlr,
+                startDestination = HomeRoute,
+                enterTransition = { EnterTransition.None },
+                exitTransition = { ExitTransition.None },
+                popEnterTransition = { EnterTransition.None },
+                popExitTransition = { ExitTransition.None },
+                predictivePopEnterTransition = { EnterTransition.None },
+                predictivePopExitTransition = { ExitTransition.None },
+                sizeTransform = { null },
+                modifier = Modifier.fillMaxSize(),
+              ) {
+                composable<HomeRoute> {
                   HomeScreen(
-                    onScanClick = { backStack.add(Screen.QR) },
-                    modifier = screenModifier,
+                    onScanClick = { navCtrlr.navigate(QRRoute) { launchSingleTop = true } },
+                    modifier = Modifier.fillMaxSize(),
                   )
                 }
 
-                Screen.Mic -> {
+                composable<MicRoute> {
                   MicScreen(
-                    v = viewModel(),
-                    modifier = screenModifier,
+                    modifier = Modifier.fillMaxSize(),
                   )
                 }
 
-                Screen.QR -> {
+                composable<QRRoute> {
                   QRScreen(
-                    v =
-                      viewModel(
-                        factory =
-                          QRViewModel.Factory {
-                            backStack.set(backStack.lastIndex, Screen.Mic)
-                          },
-                      ),
-                    modifier = screenModifier,
+                    onConnected = {
+                      navCtrlr.navigate(MicRoute) {
+                        popUpTo<QRRoute> { inclusive = true }
+                      }
+                    },
+                    modifier = Modifier.fillMaxSize(),
                   )
                 }
 
-                Screen.Settings -> {
+                composable<SettingsRoute> {
                   SettingsScreen(
-                    v = viewModel(),
-                    modifier = screenModifier,
+                    modifier = Modifier.fillMaxSize(),
                   )
                 }
               }

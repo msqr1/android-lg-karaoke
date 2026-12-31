@@ -7,6 +7,7 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.ktlint)
+  alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -42,13 +43,17 @@ dependencies {
   implementation("androidx.camera:camera-view:$cameraXVer")
   implementation("androidx.camera:camera-compose:$cameraXVer")
 
-  // Jetpack Compose
+  // Jetpack Compose (BOM-aligned versions)
   implementation(platform("androidx.compose:compose-bom:2026.12.00"))
   implementation("androidx.compose.ui:ui")
-  implementation("androidx.compose.ui:ui-tooling-preview")
   implementation("androidx.compose.material3:material3")
   implementation("androidx.compose.material:material-icons-core")
+  debugImplementation("androidx.compose.ui:ui-tooling-preview") // Android Studio
+  debugImplementation("androidx.compose.ui:ui-tooling") // Android Studio
+
+  // Jetpack Compose
   implementation("androidx.activity:activity-compose:1.12.2")
+  implementation("androidx.navigation:navigation-compose:2.10.2")
 
   // Data Storage
   implementation("androidx.datastore:datastore-preferences:1.3.0")
@@ -57,9 +62,6 @@ dependencies {
   val lifecycleVer = "2.11.1"
   implementation("androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycleVer")
   implementation("androidx.lifecycle:lifecycle-runtime-compose:$lifecycleVer")
-
-  // Debugging and Development
-  debugImplementation("androidx.compose.ui:ui-tooling")
 
   // QR scan
   implementation("com.google.mlkit:barcode-scanning:17.3.0")

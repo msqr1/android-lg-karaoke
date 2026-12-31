@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastRoundToInt
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -96,7 +97,7 @@ class MicViewModel : ViewModel() {
 
 @Composable
 fun MicScreen(
-  v: MicViewModel,
+  v: MicViewModel = viewModel(),
   modifier: Modifier = Modifier,
 ) {
   Column(
@@ -127,7 +128,6 @@ fun MicScreen(
           steps = 359,
           valueRange = -24f..12f,
         )
-
         Text(
           text = "Gain: ${String.format(Locale.US, "%+.1f", v.gain)} dB",
           textAlign = TextAlign.Center,
@@ -155,7 +155,7 @@ fun MicScreen(
       enabled = v.hasUnsavedChanges,
       onClick = v::applySettings,
     ) {
-      Text("Apply settings")
+      Text("Apply mixings")
     }
   }
 }
