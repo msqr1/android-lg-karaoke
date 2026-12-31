@@ -102,29 +102,39 @@ class MainActivity : ComponentActivity() {
             ) {
               val screenModifier = Modifier.fillMaxSize()
               when (backStack.last()) {
-                Screen.Home ->
+                Screen.Home -> {
                   HomeScreen(
                     onScanClick = { backStack.add(Screen.QR) },
                     modifier = screenModifier,
                   )
+                }
 
-                Screen.Mic ->
+                Screen.Mic -> {
                   MicScreen(
                     v = viewModel(),
                     modifier = screenModifier,
                   )
+                }
 
-                Screen.QR ->
+                Screen.QR -> {
                   QRScreen(
-                    v = viewModel(),
+                    v =
+                      viewModel(
+                        factory =
+                          QRViewModel.Factory { values ->
+                            backStack.set(backStack.size - 1, Screen.Mic)
+                          },
+                      ),
                     modifier = screenModifier,
                   )
+                }
 
-                Screen.Settings ->
+                Screen.Settings -> {
                   SettingsScreen(
                     v = viewModel(),
                     modifier = screenModifier,
                   )
+                }
               }
             }
             Spacer(modifier = Modifier.weight(0.05f))

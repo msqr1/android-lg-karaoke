@@ -89,8 +89,8 @@ class MicViewModel : ViewModel() {
   }
 
   fun applySettings() {
-    val newGain = gain
-    val newEcho = echo
+    prevGain = gain
+    prevEcho = echo
   }
 }
 
