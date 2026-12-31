@@ -1,4 +1,4 @@
-package com.lgphonemic
+package com.mobilekaraoke.mic
 
 import android.content.Context
 import androidx.camera.compose.CameraXViewfinder
@@ -222,7 +222,8 @@ class QRViewModel : ViewModel() {
             _status.value = "Unable to read QR code. Please retry."
             return@launch
           }
-        // Do rust stuff
+        // Rust entry point
+
         _status.value = ""
         onConnected()
       } catch (e: ImageCaptureException) {

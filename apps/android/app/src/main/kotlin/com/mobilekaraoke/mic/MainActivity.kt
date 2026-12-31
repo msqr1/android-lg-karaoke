@@ -1,4 +1,4 @@
-package com.lgphonemic
+package com.mobilekaraoke.mic
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity

@@ -11,7 +11,7 @@ plugins {
 }
 
 android {
-  namespace = "com.lgphonemic"
+  namespace = "com.mobilekaraoke.mic"
   compileSdk {
     version =
       release(37) {
@@ -21,7 +21,7 @@ android {
   buildToolsVersion = "37.0.0"
 
   defaultConfig {
-    applicationId = "com.lgphonemic"
+    applicationId = "com.mobilekaraoke.mic"
     minSdk = 26
     targetSdk = 37
 

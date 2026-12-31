@@ -4,7 +4,7 @@
   <uses-feature android:name="android.hardware.camera.any" android:required="true" />
   <uses-permission android:name="android.permission.RECORD_AUDIO" />
   <application
-    android:label="LG PhoneMic"
+    android:label="Mobile Karaoke Mic"
     android:theme="@android:style/Theme.Material.Light.NoActionBar"
   >
     <activity android:name=".MainActivity" android:exported="true">

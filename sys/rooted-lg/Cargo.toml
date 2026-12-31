@@ -1,6 +1,6 @@
 [package]
-name = "lg-mixer"
-description = "Rooted LG TV daemon."
+name = "rooted-lg"
+description = "Rooted LG TV backend"
 version.workspace = true
 readme.workspace = true
 repository.workspace = true

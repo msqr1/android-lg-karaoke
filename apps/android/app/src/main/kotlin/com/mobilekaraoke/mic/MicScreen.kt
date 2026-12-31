@@ -1,4 +1,4 @@
-package com.lgphonemic
+package com.mobilekaraoke.mic
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -155,7 +155,7 @@ fun MicScreen(
       enabled = v.hasUnsavedChanges,
       onClick = v::applySettings,
     ) {
-      Text("Apply mixings")
+      Text("Apply effects")
     }
   }
 }

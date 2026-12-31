@@ -1,42 +1,43 @@
-= Karaoke System Architecture
+= Mobile Karaoke System Architecture
 :toc:
 
 == Overview
 
-A low-latency wireless karaoke microphone system.
+A low-latency WiFi karaoke microphone system.
 
-The mobile application captures microphone audio and transmits it to a rooted LG webOS television
-running a native Rust daemon.
+The mobile app captures microphone audio and transmits it to a speaker device running a native Rust
+daemon.
 
-The TV daemon receives microphone streams, processes and mixes them, and outputs them independently
+The daemon receives microphone streams, processes and mixes them, and outputs them independently
 of current playback.
 
 == Connection
 === Initiation
 
-* The TV generate and own a QR code containing connection information
-* The first phone scans the TV QR code to connect and copies it.
-* Subsequent phones scan the QR code either from the TV or other phones to connect.
+* The speaker device generate and own a QR code containing connection information
+* The first phone scans the speaker device QR code to connect and copies it.
+* Subsequent clients scan the QR code either from the speaker device or other clients to connect.
 
 === Management
 
-* The TV owns the authoritative session registry.
+* The speaker device owns the authoritative session registry.
 * The first connected phone becomes master.
 * The master approves subsequent connections.
 * When the master disconnects, the next connected phone becomes master.
-* The TV continues managing all audio sessions independently.
+* The speaker device continues managing all audio sessions independently.
+* Connection management uses TCP.
 
 == Audio and mixing
 
 * Audio capture occurs on the phone.
 * Audio transmission uses UDP.
-* Mixing controls of *volume* and *echo* per phone.
-* Mixing controls transmission uses TCP.
-* Audio reception and mixing occur on the TV.
+* Effects of *volume* and *echo* per phone.
+* Effects controls transmission uses TCP.
+* Audio reception and mixing (applying effects) occur on the speaker device.
 * Current audio playback remains independent.
 
 == Architecture
-=== Phones (client)
+=== Mobile devices (clients)
 === Main UI thread
 
 * Self-explanatory
@@ -44,32 +45,32 @@ of current playback.
 === Controls thread
 
 * Executes commands from main UI thread.
-* Relays mixing controls to TV.
+* Relays effects controls to speaker device.
 * Manages the audio thread.
 
 === Audio thread
 
-* Record audio from microphone and sends it to TV.
+* Record audio from microphone and sends it to speaker device.
 
-=== Rooted LG TV (server)
+=== Speaker device (server)
 === Main daemon thread
 
 * Manages connections.
-* Receives mixing controls from phones.
+* Receives mixing controls from mobile devices.
 * Manages the audio thread.
 
 === Audio thread
 
-* Receives audio from phones, mixes, and plays it.
+* Receives audio from mobile devices, mixes, and plays it.
 
 == Code structure
 [source]
 ---
-├── apps                # Graphical (GUI) frontends
+├── apps                # Graphical (GUI) frontends/clients
 │   └── android         # Android frontend
 ├── libs                # Reusable native components
 │   ├── android-native  # Native backing of Android frontend
 │   └── protocol        # Shared networking protocol
-└── sys                 # Headless (CLI) things
-    └── lg-mixer        # Rooted LG TV daemon
+└── sys                 # Headless (CLI) backends/servers
+    └── rooted-lg       # Rooted LG TV backend
 ---

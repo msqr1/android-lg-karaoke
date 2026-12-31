@@ -1,4 +1,4 @@
-package com.lgphonemic
+package com.mobilekaraoke.mic
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme

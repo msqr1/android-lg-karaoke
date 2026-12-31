@@ -7,3 +7,9 @@ repository.workspace = true
 license.workspace = true
 publish.workspace = true
 edition.workspace = true
+
+[dependencies]
+postcard = { version = "1.2.0", default-features = false, features = [
+  "heapless-v0_9",
+] }
+serde = { version = "1.0.230", default-features = false, features = ["derive"] }

@@ -1,1 +1,1 @@
-fn android_main() {}
+fn try_connect() {}
