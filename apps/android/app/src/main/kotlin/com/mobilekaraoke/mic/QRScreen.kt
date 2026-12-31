@@ -1,6 +1,9 @@
 package com.mobilekaraoke.mic
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.util.Rational
+import android.view.Surface
 import androidx.camera.compose.CameraXViewfinder
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
@@ -9,14 +12,11 @@ import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.core.SessionConfig
 import androidx.camera.core.SurfaceRequest
+import androidx.camera.core.ViewPort
 import androidx.camera.core.featuregroup.GroupableFeature
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.lifecycle.awaitInstance
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -24,22 +24,16 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
@@ -64,47 +58,6 @@ import kotlinx.coroutines.withContext
 import java.util.concurrent.Executor
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
-
-@Composable
-fun ShutterButton(
-  onClick: () -> Unit,
-  modifier: Modifier = Modifier,
-  enabled: Boolean = true,
-  ringColor: Color = MaterialTheme.colorScheme.primary,
-  innerColor: Color = MaterialTheme.colorScheme.primary,
-  size: Dp = 75.dp,
-  ringWidthFrac: Float = 0.08f,
-  gapFrac: Float = 0.04f,
-) {
-  val interactionSource = remember { MutableInteractionSource() }
-  val isPressed by interactionSource.collectIsPressedAsState()
-  val effectiveRing = if (enabled) ringColor else ringColor.copy(alpha = 0.38f)
-  val effectiveInner = if (enabled) innerColor else innerColor.copy(alpha = 0.38f)
-
-  Box(
-    modifier =
-      modifier
-        .size(size)
-        .clip(CircleShape)
-        .border(width = 5.dp, color = effectiveRing, shape = CircleShape)
-        .clickable(
-          enabled = enabled,
-          interactionSource = interactionSource,
-          indication = null,
-          onClick = onClick,
-        ),
-    contentAlignment = Alignment.Center,
-  ) {
-    Box(
-      modifier =
-        Modifier
-          .fillMaxSize()
-          .scale(if (isPressed) (1f - 2f * (ringWidthFrac + gapFrac)) else 1f)
-          .clip(CircleShape)
-          .background(effectiveInner),
-    )
-  }
-}
 
 suspend fun captureImgProxy(
   photoUseCase: ImageCapture,
@@ -146,12 +99,19 @@ class QRViewModel : ViewModel() {
       useCases =
         listOf(
           Preview.Builder().build().apply {
-            setSurfaceProvider { newSurfaceRequest ->
-              _surfaceReqs.value = newSurfaceRequest
+            setSurfaceProvider { newSurfaceReq ->
+              _surfaceReqs.value = newSurfaceReq
             }
           },
           photoUseCase,
         ),
+      viewPort =
+        ViewPort
+          .Builder(
+            Rational(1, 1),
+            Surface.ROTATION_0,
+          ).setScaleType(ViewPort.FILL_CENTER)
+          .build(),
       preferredFeatureGroup =
         listOf(
           GroupableFeature.PREVIEW_STABILIZATION,
@@ -194,38 +154,55 @@ class QRViewModel : ViewModel() {
 
   fun takeAndProcessPhoto(onConnected: () -> Unit) {
     if (_processing.value) return
+    _processing.value = true
+    _status.value = "Processing..."
 
     viewModelScope.launch {
-      _processing.value = true
-      _status.value = "Processing..."
-
       try {
         val imgProxy = captureImgProxy(photoUseCase)
         val (bitmap, rotation) =
-          withContext(Dispatchers.Default) {
-            try {
-              imgProxy.toBitmap() to imgProxy.imageInfo.rotationDegrees
-            } finally {
-              imgProxy.close()
+          try {
+            withContext(Dispatchers.Default) {
+              val full = imgProxy.toBitmap()
+              val cropRect = imgProxy.cropRect
+              val cropped =
+                Bitmap.createBitmap(
+                  full,
+                  cropRect.left,
+                  cropRect.top,
+                  cropRect.width(),
+                  cropRect.height(),
+                )
+              if (cropped !== full) {
+                full.recycle()
+              }
+              cropped to imgProxy.imageInfo.rotationDegrees
             }
+          } finally {
+            imgProxy.close()
           }
-        val qrCodes = scanner.value.process(InputImage.fromBitmap(bitmap, rotation)).await()
-        if (qrCodes.isEmpty()) {
-          _status.value = "No QR code found. Please retry."
-          return@launch
-        } else if (qrCodes.size > 1) {
-          _status.value = "Multiple QR codes detected. Please retry."
-          return@launch
-        }
-        val bytes: ByteArray =
-          qrCodes[0].getRawBytes() ?: run {
-            _status.value = "Unable to read QR code. Please retry."
+
+        try {
+          val qrCodes = scanner.value.process(InputImage.fromBitmap(bitmap, rotation)).await()
+          if (qrCodes.isEmpty()) {
+            _status.value = "No QR code found. Please retry."
             return@launch
           }
-        // Rust entry point
-
-        _status.value = ""
-        onConnected()
+          if (qrCodes.size > 1) {
+            _status.value = "Multiple QR codes detected. Please retry."
+            return@launch
+          }
+          val bytes =
+            qrCodes[0].rawBytes ?: run {
+              _status.value = "Unable to read QR code. Please retry."
+              return@launch
+            }
+          // try_connect
+          _status.value = ""
+          onConnected()
+        } finally {
+          bitmap.recycle()
+        }
       } catch (e: ImageCaptureException) {
         _status.value = "${e.message ?: "Capture failed."} Please retry."
       } catch (e: Exception) {
@@ -273,7 +250,7 @@ fun QRScreen(
     ) {
       surfaceRequest?.let { req ->
         CameraXViewfinder(
-          contentScale = ContentScale.Crop,
+          contentScale = ContentScale.Fit,
           isTapToFocusEnabled = true,
           isPinchToZoomEnabled = true,
           surfaceRequest = req,
@@ -286,7 +263,7 @@ fun QRScreen(
       contentAlignment = Alignment.Center,
     ) {
       Text(
-        text = status,
+        status,
         textAlign = TextAlign.Center,
       )
     }
@@ -295,7 +272,14 @@ fun QRScreen(
       contentAlignment = Alignment.Center,
     ) {
       ShutterButton(
-        size = lerpClampDp(maxHeight, 70.dp, 80.dp),
+        size =
+          lerpClampDp(
+            value = minOf(maxWidth, maxHeight),
+            outMin = 67.dp,
+            outMax = 77.dp,
+            inMin = 120.dp,
+            inMax = 240.dp,
+          ),
         enabled = !processing,
         onClick = {
           (v::takeAndProcessPhoto)(onConnected)

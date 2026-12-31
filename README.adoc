@@ -12,7 +12,7 @@ This needs a GUI, so only some mobile devices are supported, see below.
 Must have a working microphone, and working WiFi.
 
 === Android
-Download the app through https://developer.android.com/tools/adb[adb]
+Download the app through https://developer.android.com/tools/adb[adb].
 
 == Supported speaker devices
 Since this a headless daemon any platform works as long as one compiles and links correctly.

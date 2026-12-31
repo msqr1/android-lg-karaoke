@@ -29,15 +29,32 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
 
-@Serializable data object HomeRoute
+@Serializable
+sealed interface Route {
+  @Serializable
+  data object Home : Route
 
-@Serializable data object QRRoute
+  @Serializable
+  data object QR : Route
 
-@Serializable data object MicRoute
+  @Serializable
+  data object Mic : Route
 
-@Serializable data object SettingsRoute
+  @Serializable
+  data object Settings : Route
+
+  val title: String
+    get() =
+      when (this) {
+        Home -> "Mobile Karaoke"
+        QR -> "Scan QR"
+        Mic -> "Microphone"
+        Settings -> "Settings"
+      }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
@@ -47,25 +64,23 @@ class MainActivity : ComponentActivity() {
     setContent {
       Themed {
         val navCtrlr = rememberNavController()
-        val currEntry by navCtrlr.currentBackStackEntryAsState()
-        val currDst = currEntry?.destination
-        val canNavigateBack = currDst?.hasRoute<HomeRoute>() != true
+        val currDst = navCtrlr.currentBackStackEntryAsState().value?.destination
+        val currRoute: Route? =
+          when {
+            currDst?.hasRoute<Route.Home>() == true -> Route.Home
+            currDst?.hasRoute<Route.QR>() == true -> Route.QR
+            currDst?.hasRoute<Route.Mic>() == true -> Route.Mic
+            currDst?.hasRoute<Route.Settings>() == true -> Route.Settings
+            else -> null
+          }
         Scaffold(
           topBar = {
             TopAppBar(
               title = {
-                val label =
-                  when {
-                    currDst?.hasRoute<HomeRoute>() == true -> "LG PhoneMic"
-                    currDst?.hasRoute<QRRoute>() == true -> "Scan QR"
-                    currDst?.hasRoute<MicRoute>() == true -> "Microphone"
-                    currDst?.hasRoute<SettingsRoute>() == true -> "Settings"
-                    else -> "LG PhoneMic"
-                  }
-                Text(label, textAlign = TextAlign.Center)
+                Text(currRoute?.title ?: "", textAlign = TextAlign.Center)
               },
               navigationIcon = {
-                if (canNavigateBack) {
+                if (navCtrlr.previousBackStackEntry != null) {
                   IconButton(onClick = { navCtrlr.popBackStack() }) {
                     Icon(
                       imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -75,9 +90,9 @@ class MainActivity : ComponentActivity() {
                 }
               },
               actions = {
-                if (currDst?.hasRoute<SettingsRoute>() != true) {
+                if (currRoute != Route.Settings) {
                   IconButton(
-                    onClick = { navCtrlr.navigate(SettingsRoute) { launchSingleTop = true } },
+                    onClick = { navCtrlr.navigate(Route.Settings) { launchSingleTop = true } },
                   ) {
                     Icon(
                       imageVector = Icons.Filled.Settings,
@@ -104,7 +119,7 @@ class MainActivity : ComponentActivity() {
             ) {
               NavHost(
                 navController = navCtrlr,
-                startDestination = HomeRoute,
+                startDestination = Route.Home,
                 enterTransition = { EnterTransition.None },
                 exitTransition = { ExitTransition.None },
                 popEnterTransition = { EnterTransition.None },
@@ -114,31 +129,28 @@ class MainActivity : ComponentActivity() {
                 sizeTransform = { null },
                 modifier = Modifier.fillMaxSize(),
               ) {
-                composable<HomeRoute> {
+                composable<Route.Home> {
                   HomeScreen(
-                    onScanClick = { navCtrlr.navigate(QRRoute) { launchSingleTop = true } },
+                    onScanClick = { navCtrlr.navigate(Route.QR) { launchSingleTop = true } },
                     modifier = Modifier.fillMaxSize(),
                   )
                 }
-
-                composable<MicRoute> {
+                composable<Route.Mic> {
                   MicScreen(
                     modifier = Modifier.fillMaxSize(),
                   )
                 }
-
-                composable<QRRoute> {
+                composable<Route.QR> {
                   QRScreen(
                     onConnected = {
-                      navCtrlr.navigate(MicRoute) {
-                        popUpTo<QRRoute> { inclusive = true }
+                      navCtrlr.navigate(Route.Mic) {
+                        popUpTo<Route.QR> { inclusive = true }
                       }
                     },
                     modifier = Modifier.fillMaxSize(),
                   )
                 }
-
-                composable<SettingsRoute> {
+                composable<Route.Settings> {
                   SettingsScreen(
                     modifier = Modifier.fillMaxSize(),
                   )

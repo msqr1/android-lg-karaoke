@@ -3,6 +3,11 @@ package com.mobilekaraoke.mic
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+val MIN_SCREEN_W = 320.dp
+val MAX_SCREEN_W = 440.dp
+val MIN_SCREEN_H = 480.dp
+val MAX_SCREEN_H = 900.dp
+
 fun lerpClamp(
   value: Float,
   inMin: Float,
@@ -19,16 +24,13 @@ fun lerpClampDp(
   value: Dp,
   outMin: Dp,
   outMax: Dp,
-  inMin: Dp = 320.dp,
-  inMax: Dp = 440.dp,
-): Dp {
-  val ratio =
-    lerpClamp(
-      value = value.value,
-      inMin = inMin.value,
-      inMax = inMax.value,
-      outMin = 0f,
-      outMax = 1f,
-    )
-  return outMin + (outMax - outMin) * ratio
-}
+  inMin: Dp,
+  inMax: Dp,
+): Dp =
+  lerpClamp(
+    value = value.value,
+    inMin = inMin.value,
+    inMax = inMax.value,
+    outMin = outMin.value,
+    outMax = outMax.value,
+  ).dp
