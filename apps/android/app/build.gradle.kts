@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-  namespace = "com.lgkaraoke"
+  namespace = "com.lgphonemic"
   compileSdk {
     version = release(37) {
       minorApiLevel = 2
@@ -14,7 +14,7 @@ android {
   buildToolsVersion = "37.0.0"
 
   defaultConfig {
-    applicationId = "com.lgkaraoke"
+    applicationId = "com.lgphonemic"
     minSdk = 26
     targetSdk = 37
 
@@ -57,4 +57,7 @@ dependencies {
 
   // Debugging and Development
   debugImplementation("androidx.compose.ui:ui-tooling")
+
+  // QR scan
+  implementation("com.google.mlkit:barcode-scanning:17.3.0")
 }

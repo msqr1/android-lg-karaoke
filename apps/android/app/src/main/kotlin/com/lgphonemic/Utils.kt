@@ -1,4 +1,4 @@
-package com.lgkaraoke
+package com.lgphonemic
 
 import androidx.compose.ui.unit.*
 

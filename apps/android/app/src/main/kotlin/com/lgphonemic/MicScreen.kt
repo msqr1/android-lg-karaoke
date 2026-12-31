@@ -1,4 +1,4 @@
-package com.lgkaraoke
+package com.lgphonemic
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*

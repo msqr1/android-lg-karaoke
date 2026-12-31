@@ -1,4 +1,4 @@
-package com.lgkaraoke
+package com.lgphonemic
 
 import androidx.camera.compose.*
 import androidx.camera.core.*
@@ -39,7 +39,7 @@ fun ShutterButton(
   ringColor: Color = MaterialTheme.colorScheme.primary,
   innerColor: Color = MaterialTheme.colorScheme.primary,
   size: Dp = 75.dp,
-  ringWidthFrac: Float = 0.066f,
+  ringWidthFrac: Float = 0.1f,
   gapFrac: Float = 0.04f,
 ) {
   val interactionSource = remember { MutableInteractionSource() }
@@ -49,7 +49,7 @@ fun ShutterButton(
     targetValue = if (isPressed) (1f - 2f * (ringWidthFrac + gapFrac)) else 1f,
     animationSpec = spring(
       dampingRatio = Spring.DampingRatioLowBouncy,
-      stiffness = Spring.StiffnessHigh,
+      stiffness = Spring.StiffnessMedium,
     ),
     label = "shutterInnerScale",
   )
@@ -84,13 +84,19 @@ class QRViewModel : ViewModel() {
   private val _surfaceReqs = MutableStateFlow<SurfaceRequest?>(null)
   val surfaceReqs: StateFlow<SurfaceRequest?> = _surfaceReqs.asStateFlow()
   private val photoUseCase = ImageCapture.Builder().build()
-  private val useCases = listOf(
-    Preview.Builder().build().apply {
-      setSurfaceProvider { newSurfaceRequest ->
-        _surfaceReqs.value = newSurfaceRequest
-      }
-    },
-    photoUseCase
+  val sessionCfg = SessionConfig(
+    useCases = listOf(
+      Preview.Builder().build().apply {
+        setSurfaceProvider { newSurfaceRequest ->
+          _surfaceReqs.value = newSurfaceRequest
+        }
+      },
+      photoUseCase
+    ),
+    preferredFeatureGroup = listOf(
+      GroupableFeature.PREVIEW_STABILIZATION,
+      GroupableFeature.FPS_60
+    )
   )
 
   suspend fun bindToCam(
@@ -98,25 +104,15 @@ class QRViewModel : ViewModel() {
     lifecycleOwner: LifecycleOwner,
   ) {
     val camProvider = ProcessCameraProvider.awaitInstance(ctx)
-    val sessionConfig = SessionConfig(
-      useCases = useCases,
-      preferredFeatureGroup = listOf(
-        GroupableFeature.PREVIEW_STABILIZATION,
-        GroupableFeature.FPS_60
-      )
-    )
-
-    // Suspend until canceled so the camera stays bound while the screen
-    // stays active; LaunchedEffect cancels on disposal and unbinds.
     try {
       camProvider.bindToLifecycle(
         lifecycleOwner,
         CameraSelector.DEFAULT_BACK_CAMERA,
-        sessionConfig,
+        sessionCfg,
       )
       awaitCancellation()
     } finally {
-      camProvider.unbind(sessionConfig)
+      camProvider.unbind(sessionCfg)
     }
   }
 

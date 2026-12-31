@@ -5,14 +5,12 @@ Phone as microphone that plays to a rooted LG TV via WiFi for karaoke.
 * Learn mobile app development with native backing.
 * Learn webOS native app development.
 * Review socket programming (https://github.com/msqr1/Squares-playground[last time] was 2023).
+* Learn some authorization and authentication flows.
 
 == Phone
-Supported: Android
-Phone app listening to the microphone and sends audio over LAN WiFi.
+Supported: Android.
+Download the app.
 
 == Rooted LG TV
-Rooted LG TV daemon receiving audio from the phone, mixes and plays it out
-speakers.
-For usage, copy it through SSH and run with
-https://github.com/gprot42/webos-terminal[webOS Terminal].
+Copy through SSH and run with https://github.com/gprot42/webos-terminal[webOS Terminal].
 If you need help, use `-h` or `--help`.

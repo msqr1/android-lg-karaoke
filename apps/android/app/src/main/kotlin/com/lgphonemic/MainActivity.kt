@@ -1,4 +1,4 @@
-package com.lgkaraoke
+package com.lgphonemic
 
 import android.os.*
 import androidx.activity.*
