@@ -34,10 +34,8 @@ android {
 }
 
 dependencies {
-  val cameraXVer = "1.7.0"
-  val lifecycleVer = "2.11.1"
-
   // CameraX
+  val cameraXVer = "1.7.0"
   implementation("androidx.camera:camera-core:$cameraXVer")
   implementation("androidx.camera:camera-camera2:$cameraXVer")
   implementation("androidx.camera:camera-lifecycle:$cameraXVer")
@@ -56,6 +54,7 @@ dependencies {
   implementation("androidx.datastore:datastore-preferences:1.3.0")
 
   // Lifecycle and ViewModel
+  val lifecycleVer = "2.11.1"
   implementation("androidx.lifecycle:lifecycle-viewmodel-compose:$lifecycleVer")
   implementation("androidx.lifecycle:lifecycle-runtime-compose:$lifecycleVer")
 
@@ -64,6 +63,11 @@ dependencies {
 
   // QR scan
   implementation("com.google.mlkit:barcode-scanning:17.3.0")
+
+  // Coroutines + Play Services Task.await()
+  val coroutinesVer = "1.11.0"
+  implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:$coroutinesVer")
+  implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:$coroutinesVer")
 }
 
 // For those who doesn't use Android Studio

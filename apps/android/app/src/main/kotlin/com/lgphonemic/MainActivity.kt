@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
       val canNavigateBack = backStack.size > 1
       val back = {
         if (canNavigateBack) {
-          backStack.removeLast()
+          backStack.removeAt(backStack.lastIndex)
         }
       }
       BackHandler(enabled = canNavigateBack) { back() }
@@ -121,8 +121,8 @@ class MainActivity : ComponentActivity() {
                     v =
                       viewModel(
                         factory =
-                          QRViewModel.Factory { values ->
-                            backStack.set(backStack.size - 1, Screen.Mic)
+                          QRViewModel.Factory {
+                            backStack.set(backStack.lastIndex, Screen.Mic)
                           },
                       ),
                     modifier = screenModifier,

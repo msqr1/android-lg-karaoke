@@ -1,10 +1,6 @@
 package com.lgphonemic
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Matrix
-import android.os.Handler
-import android.os.Looper
 import androidx.camera.compose.CameraXViewfinder
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
@@ -19,7 +15,6 @@ import androidx.camera.lifecycle.awaitInstance
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -44,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
@@ -55,15 +49,24 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.util.concurrent.Executors
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
+import java.util.concurrent.Executor
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 @Composable
 fun ShutterButton(
@@ -117,29 +120,42 @@ fun ShutterButton(
   }
 }
 
+suspend fun captureImgProxy(
+  photoUseCase: ImageCapture,
+  executor: Executor = Dispatchers.IO.asExecutor(),
+): ImageProxy =
+  suspendCancellableCoroutine { continuation ->
+    photoUseCase.takePicture(
+      executor,
+      object : ImageCapture.OnImageCapturedCallback() {
+        override fun onCaptureSuccess(imgProxy: ImageProxy) {
+          if (continuation.isActive) {
+            continuation.resume(imgProxy)
+          } else {
+            imgProxy.close()
+          }
+        }
+
+        override fun onError(exception: ImageCaptureException) {
+          if (continuation.isActive) {
+            continuation.resumeWithException(exception)
+          }
+        }
+      },
+    )
+  }
+
 class QRViewModel(
-  private val onScanned: (List<String>) -> Unit,
+  private val onConnected: () -> Unit,
 ) : ViewModel() {
   private val _surfaceReqs = MutableStateFlow<SurfaceRequest?>(null)
   val surfaceReqs: StateFlow<SurfaceRequest?> = _surfaceReqs.asStateFlow()
-
-  private val _frozenPhoto = MutableStateFlow<Bitmap?>(null)
-  val frozenPhoto: StateFlow<Bitmap?> = _frozenPhoto.asStateFlow()
-
-  private val _status = MutableStateFlow("")
-  val status: StateFlow<String> = _status.asStateFlow()
-
-  private val _isProcessing = MutableStateFlow(false)
-  val isProcessing: StateFlow<Boolean> = _isProcessing.asStateFlow()
-
-  private var hasSucceeded = false
 
   private val photoUseCase =
     ImageCapture
       .Builder()
       .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
       .build()
-
   val sessionCfg =
     SessionConfig(
       useCases =
@@ -158,17 +174,6 @@ class QRViewModel(
         ),
     )
 
-  private val scanner =
-    BarcodeScanning.getClient(
-      BarcodeScannerOptions
-        .Builder()
-        .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
-        .build(),
-    )
-
-  private val captureExecutor = Executors.newSingleThreadExecutor()
-  private val mainHandler = Handler(Looper.getMainLooper())
-
   suspend fun bindToCam(
     ctx: Context,
     lifecycleOwner: LifecycleOwner,
@@ -186,78 +191,74 @@ class QRViewModel(
     }
   }
 
-  fun takeAndProcessPhoto() {
-    if (_isProcessing.value || hasSucceeded) return
-    _isProcessing.value = true
-    _status.value = ""
-
-    photoUseCase.takePicture(
-      captureExecutor,
-      object : ImageCapture.OnImageCapturedCallback() {
-        override fun onCaptureSuccess(imageProxy: ImageProxy) {
-          val bitmap =
-            try {
-              val rotation = imageProxy.imageInfo.rotationDegrees
-              val raw = imageProxy.toBitmap()
-              rotateBitmap(raw, rotation)
-            } catch (e: Exception) {
-              _status.value = "${e.message ?: "Photo decoding failed"}. Please retry."
-              _isProcessing.value = false
-              return
-            } finally {
-              imageProxy.close()
-            }
-
-          _frozenPhoto.value = bitmap
-
-          scanner
-            .process(InputImage.fromBitmap(bitmap, 0))
-            .addOnSuccessListener { barcodes ->
-              val values = barcodes.mapNotNull { it.rawValue }
-              if (values.isEmpty()) {
-                _status.value = "No QR code found. Please retry."
-              } else if (!hasSucceeded) {
-                hasSucceeded = true
-                mainHandler.post { onScanned(values) }
-              }
-            }.addOnFailureListener { e ->
-              _status.value = "${e.message ?: "Barcode scan failed"}. Please retry."
-            }.addOnCompleteListener {
-              _frozenPhoto.value = null
-              _isProcessing.value = false
-            }
-        }
-
-        override fun onError(exception: ImageCaptureException) {
-          _status.value = "${exception.message ?: "Capture failed"}. Please retry."
-          _frozenPhoto.value = null
-          _isProcessing.value = false
-        }
-      },
+  private val scanner =
+    BarcodeScanning.getClient(
+      BarcodeScannerOptions
+        .Builder()
+        .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+        .build(),
     )
-  }
 
-  private fun rotateBitmap(
-    bitmap: Bitmap,
-    degrees: Int,
-  ): Bitmap {
-    if (degrees % 360 == 0) return bitmap
-    val matrix = Matrix().apply { postRotate(degrees.toFloat()) }
-    return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+  private val _status = MutableStateFlow("")
+  val status: StateFlow<String> = _status.asStateFlow()
+
+  private val _processing = MutableStateFlow(false)
+  val processing: StateFlow<Boolean> = _processing.asStateFlow()
+
+  fun takeAndProcessPhoto() {
+    if (_processing.value) return
+
+    viewModelScope.launch {
+      _processing.value = true
+      _status.value = "Processing..."
+
+      try {
+        val imgProxy = captureImgProxy(photoUseCase)
+        val (bitmap, rotation) =
+          withContext(Dispatchers.Default) {
+            try {
+              imgProxy.toBitmap() to imgProxy.imageInfo.rotationDegrees
+            } finally {
+              imgProxy.close()
+            }
+          }
+        val qrCodes = scanner.process(InputImage.fromBitmap(bitmap, rotation)).await()
+        if (qrCodes.isEmpty()) {
+          _status.value = "No QR code found. Please retry."
+          return@launch
+        } else if (qrCodes.size > 1) {
+          _status.value = "Multiple QR codes detected. Please retry."
+          return@launch
+        }
+        val bytes: ByteArray =
+          qrCodes[0].getRawBytes() ?: run {
+            _status.value = "Unable to read QR code. Please retry."
+            return@launch
+          }
+        // Do rust stuff
+        onConnected()
+      } catch (e: ImageCaptureException) {
+        _status.value = "${e.message ?: "Capture failed"}. Please retry."
+      } catch (e: Exception) {
+        _status.value = "${e.message ?: "QR scan failed"}. Please retry."
+      } finally {
+        _processing.value = false
+      }
+    }
   }
 
   override fun onCleared() {
     super.onCleared()
     scanner.close()
-    captureExecutor.shutdown()
   }
 
   class Factory(
-    private val onScanned: (List<String>) -> Unit,
+    private val onConnected: () -> Unit,
   ) : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
       require(modelClass.isAssignableFrom(QRViewModel::class.java))
-      return QRViewModel(onScanned) as T
+      return QRViewModel(onConnected) as T
     }
   }
 }
@@ -268,9 +269,8 @@ fun QRScreen(
   modifier: Modifier = Modifier,
 ) {
   val surfaceRequest by v.surfaceReqs.collectAsStateWithLifecycle()
-  val frozenPhoto by v.frozenPhoto.collectAsStateWithLifecycle()
   val status by v.status.collectAsStateWithLifecycle()
-  val isProcessing by v.isProcessing.collectAsStateWithLifecycle()
+  val processing by v.processing.collectAsStateWithLifecycle()
   val lifecycleOwner = LocalLifecycleOwner.current
   val ctx = LocalContext.current
 
@@ -292,14 +292,6 @@ fun QRScreen(
           modifier = Modifier.fillMaxSize(),
         )
       }
-      frozenPhoto?.let { photo ->
-        Image(
-          bitmap = photo.asImageBitmap(),
-          contentDescription = "Captured frame while scanning QR code",
-          contentScale = ContentScale.Crop,
-          modifier = Modifier.fillMaxSize(),
-        )
-      }
     }
     Box(
       modifier = Modifier.fillMaxWidth().weight(1f),
@@ -315,8 +307,8 @@ fun QRScreen(
       contentAlignment = Alignment.Center,
     ) {
       ShutterButton(
-        size = lerpClampDp(maxHeight, 70.dp, 80.dp),
-        enabled = !isProcessing,
+        size = lerpClampDp(maxHeight, 67.dp, 77.dp),
+        enabled = !processing,
         onClick = v::takeAndProcessPhoto,
       )
     }
