@@ -1,12 +1,7 @@
 package com.lgphonemic
 
-import androidx.compose.ui.unit.*
-
-
-/**
- * Linearly maps [value] from [inMin..inMax] to [outMin..outMax],
- * clamped to the [outMin..outMax] range.
- */
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 fun lerpClamp(
   value: Float,
@@ -27,12 +22,13 @@ fun lerpClampDp(
   inMin: Dp = 320.dp,
   inMax: Dp = 440.dp,
 ): Dp {
-  val ratio = lerpClamp(
-    value = value.value,
-    inMin = inMin.value,
-    inMax = inMax.value,
-    outMin = 0f,
-    outMax = 1f,
-  )
+  val ratio =
+    lerpClamp(
+      value = value.value,
+      inMin = inMin.value,
+      inMax = inMax.value,
+      outMin = 0f,
+      outMax = 1f,
+    )
   return outMin + (outMax - outMin) * ratio
 }

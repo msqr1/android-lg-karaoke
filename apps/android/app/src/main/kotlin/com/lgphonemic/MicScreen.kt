@@ -1,19 +1,32 @@
 package com.lgphonemic
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.*
-import androidx.compose.foundation.*
-import androidx.compose.ui.graphics.*
-import androidx.compose.ui.draw.*
-import androidx.compose.ui.unit.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.*
-import androidx.compose.ui.util.*
-import androidx.lifecycle.*
-import kotlinx.coroutines.*
-import androidx.compose.ui.text.style.*
-import java.util.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalSlider
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.rememberSliderState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.fastRoundToInt
+import androidx.lifecycle.ViewModel
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -25,13 +38,14 @@ fun VertSlider(
   modifier: Modifier = Modifier,
   sliderHeight: Dp = 200.dp,
 ) {
-  val sliderState = key(steps, valueRange) {
-    rememberSliderState(
-      value = value,
-      steps = steps,
-      trackRange = valueRange
-    )
-  }
+  val sliderState =
+    key(steps, valueRange) {
+      rememberSliderState(
+        value = value,
+        steps = steps,
+        trackRange = valueRange,
+      )
+    }
 
   LaunchedEffect(value, sliderState) {
     if (sliderState.value != value) {
@@ -46,7 +60,7 @@ fun VertSlider(
       onValueChange(next)
     },
     topToBottom = false,
-    modifier = modifier.height(sliderHeight).minimumInteractiveComponentSize()
+    modifier = modifier.height(sliderHeight).minimumInteractiveComponentSize(),
   )
 }
 
@@ -80,65 +94,66 @@ class MicViewModel : ViewModel() {
   }
 }
 
-
 @Composable
 fun MicScreen(
   v: MicViewModel,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   Column(
     modifier = modifier.fillMaxSize(),
     horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.spacedBy(
-      12.dp,
-      Alignment.CenterVertically
-    )
+    verticalArrangement =
+      Arrangement.spacedBy(
+        12.dp,
+        Alignment.CenterVertically,
+      ),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(
-        24.dp,
-        Alignment.CenterHorizontally
-      )
+      horizontalArrangement =
+        Arrangement.spacedBy(
+          24.dp,
+          Alignment.CenterHorizontally,
+        ),
     ) {
       Column(
         modifier = Modifier.weight(1f),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
         VertSlider(
           value = v.gain,
           onValueChange = v::onGainChange,
           steps = 359,
-          valueRange = -24f..12f
+          valueRange = -24f..12f,
         )
 
         Text(
           text = "Gain: ${String.format(Locale.US, "%+.1f", v.gain)} dB",
-          textAlign = TextAlign.Center
+          textAlign = TextAlign.Center,
         )
       }
 
       Column(
         modifier = Modifier.weight(1f),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
         VertSlider(
           value = v.echo.toFloat(),
           onValueChange = v::onEchoChange,
           steps = 499,
-          valueRange = 0f..500f
+          valueRange = 0f..500f,
         )
         Text(
           text = "Echo: ${String.format(Locale.US, "%3d", v.echo)} ms",
-          textAlign = TextAlign.Center
+          textAlign = TextAlign.Center,
         )
       }
     }
     Button(
       enabled = v.hasUnsavedChanges,
-      onClick = v::applySettings
+      onClick = v::applySettings,
     ) {
       Text("Apply settings")
     }

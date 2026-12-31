@@ -1,25 +1,38 @@
 package com.lgphonemic
 
-import android.os.*
-import androidx.activity.*
-import androidx.activity.compose.*
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.*
-import androidx.compose.ui.*
-import androidx.compose.ui.graphics.*
-import androidx.compose.ui.text.style.*
-import androidx.compose.material.icons.*
-import androidx.compose.material.icons.automirrored.filled.*
-import androidx.compose.material.icons.filled.*
-import androidx.lifecycle.viewmodel.compose.*
-
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 sealed interface Screen {
   data object Home : Screen
+
   data object QR : Screen
+
   data object Mic : Screen
+
   data object Settings : Screen
 }
 
@@ -70,21 +83,22 @@ class MainActivity : ComponentActivity() {
                     )
                   }
                 }
-
-              }
+              },
             )
           },
         ) { innerPadding ->
           Row(
-            modifier = Modifier
-              .fillMaxSize()
-              .padding(innerPadding)
+            modifier =
+              Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
           ) {
             Spacer(modifier = Modifier.weight(0.05f))
             Box(
-              modifier = Modifier
-                .weight(0.9f)
-                .fillMaxHeight()
+              modifier =
+                Modifier
+                  .weight(0.9f)
+                  .fillMaxHeight(),
             ) {
               val screenModifier = Modifier.fillMaxSize()
               when (backStack.last()) {
@@ -109,7 +123,7 @@ class MainActivity : ComponentActivity() {
                 Screen.Settings ->
                   SettingsScreen(
                     v = viewModel(),
-                    modifier = screenModifier
+                    modifier = screenModifier,
                   )
               }
             }

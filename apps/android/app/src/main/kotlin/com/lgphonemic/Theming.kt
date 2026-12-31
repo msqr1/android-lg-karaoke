@@ -1,8 +1,10 @@
 package com.lgphonemic
 
-import androidx.compose.material3.*
-import androidx.compose.foundation.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
 
 enum class Theme {
   SYSTEM,
@@ -15,20 +17,22 @@ fun Themed(
   theme: Theme = Theme.SYSTEM,
   content: @Composable () -> Unit,
 ) {
-  val useDarkTheme = when (theme) {
-    Theme.SYSTEM -> isSystemInDarkTheme()
-    Theme.LIGHT -> false
-    Theme.DARK -> true
-  }
+  val useDarkTheme =
+    when (theme) {
+      Theme.SYSTEM -> isSystemInDarkTheme()
+      Theme.LIGHT -> false
+      Theme.DARK -> true
+    }
 
-  val colorScheme = if (useDarkTheme) {
-    darkColorScheme()
-  } else {
-    lightColorScheme()
-  }
+  val colorScheme =
+    if (useDarkTheme) {
+      darkColorScheme()
+    } else {
+      lightColorScheme()
+    }
 
   MaterialTheme(
     colorScheme = colorScheme,
-    content = content
+    content = content,
   )
 }
