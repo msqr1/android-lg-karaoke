@@ -1,6 +1,6 @@
 [package]
-name = "protocol"
-description = "Shared protocol definitions"
+name = "net"
+description = "Networking"
 version.workspace = true
 readme.workspace = true
 repository.workspace = true

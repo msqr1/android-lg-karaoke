@@ -70,7 +70,7 @@ of current playback.
 │   └── android         # Android frontend
 ├── libs                # Reusable native components
 │   ├── android-native  # Native backing of Android frontend
-│   └── protocol        # Shared networking protocol
+│   └── net             # Shared networking
 └── sys                 # Headless (CLI) backends/servers
     └── rooted-lg       # Rooted LG TV backend
 ---

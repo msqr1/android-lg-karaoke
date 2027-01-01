@@ -1,6 +1,11 @@
 [workspace]
 resolver = "3"
-members = ["libs/android-native", "sys/rooted-lg", "libs/protocol"]
+members = [
+  "libs/android-native",
+  "libs/net",
+  "libs/uniffi-bindgen",
+  "sys/rooted-lg",
+]
 
 [workspace.package]
 version = "0.1.0"

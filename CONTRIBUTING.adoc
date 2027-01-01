@@ -1,0 +1,21 @@
+= Contributing
+:hide-uri-scheme:
+
+Thank you for contributing to Mobile Karaoke!
+Improvements and bug fixes are gladly accepted, of course!
+This page gets you from zero to a working build and hopefully a passing test run.
+Everything else lives in link:/docs/[`docs/`].
+
+== Quick start
+=== Android native
+[source,bash]
+----
+cd libs/android-native
+cargo install cargo-ndk   # binstall is faster if you have that
+----
+
+=== Android
+[source,bash]
+----
+cd apps/android
+----

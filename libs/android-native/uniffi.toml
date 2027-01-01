@@ -1,0 +1,5 @@
+[bindings.kotlin]
+package_name = "com.mobilekaraoke.mic"
+generate_immutable_records = true
+android = true
+java_8_compatible = true               # minSdk = 26 < 28
