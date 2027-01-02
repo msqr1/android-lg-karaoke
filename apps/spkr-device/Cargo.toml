@@ -1,6 +1,6 @@
 [package]
-name = "rooted-lg"
-description = "Rooted LG TV backend"
+name = "spkr-device"
+description = "Speaker device daemon"
 version.workspace = true
 readme.workspace = true
 repository.workspace = true

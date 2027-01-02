@@ -1,10 +1,10 @@
 [workspace]
 resolver = "3"
 members = [
+  "apps/spkr-device",
   "libs/android-native",
   "libs/net",
-  "libs/uniffi-bindgen",
-  "sys/rooted-lg-tv",
+  "tools/uniffi-bindgen",
 ]
 
 [workspace.package]

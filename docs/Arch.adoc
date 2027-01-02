@@ -64,13 +64,16 @@ of current playback.
 * Receives audio from mobile devices, mixes, and plays it.
 
 == Code structure
-[source]
----
-├── apps                # Graphical (GUI) frontends/clients
-│   └── android         # Android frontend
-├── libs                # w components
-│   ├── android-native  # Native backing of Android frontend
-│   └── net             # Networking
-└── sys                 # Headless (CLI) backends/servers
-    └── rooted-lg-tv    # Rooted LG TV backend
----
+[source,bash]
+----
+.
+├── apps                # User-facing
+│   ├── android         # Android mobile app
+│   └── spkr-device     # Speaker device daemon
+├── docs
+├── libs
+│   ├── android-native  # Native backing of Android mobile app
+│   └── net             # Shared networking
+└── tools
+    └── uniffi-bindgen  # UniFFI bindings generator
+----

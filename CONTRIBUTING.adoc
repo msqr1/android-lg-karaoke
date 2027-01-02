@@ -14,12 +14,9 @@ No emulators!
 ----
 # UniFFI bindgen binary
 cargo build -p uniffi-bindgen --release
-
-# Rooted LG TV
-rustup target add aarch64-unknown-linux-musl armv7-unknown-linux-musleabihf
 ----
 
-=== Rooted LG TV
+=== Speaker device
 
 === Android
 ==== Setup (do once)
@@ -27,10 +24,11 @@ rustup target add aarch64-unknown-linux-musl armv7-unknown-linux-musleabihf
 ----
 cargo install cargo-ndk   # binstall is faster if you have that
 rustup target add aarch64-linux-android armv7-linux-androideabi
-adb devices   # Verify that Android device is connected
-cd apps/android
+adb devices   # Verify that an Android device is connected
 ----
+
 ==== Build
+Run from link:/apps/android[`/apps/android`].
 [source,bash]
 ----
 # Debug
