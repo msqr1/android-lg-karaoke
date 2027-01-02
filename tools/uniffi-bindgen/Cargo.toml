@@ -1,6 +1,6 @@
 [package]
 name = "uniffi-bindgen"
-description = "UniFFI bindings generator"
+description = "UniFFI bindings generators"
 version.workspace = true
 readme.workspace = true
 repository.workspace = true

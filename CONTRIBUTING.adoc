@@ -7,19 +7,57 @@ This page gets you from zero to a working build and hopefully a passing test run
 Everything else lives in link:/docs/[`docs/`].
 
 == Quick start
-No emulators!
-
-=== All
 [source,bash]
 ----
-# UniFFI bindgen binary
+# UniFFI bindgen binaries
 cargo build -p uniffi-bindgen --release
 ----
 
 === Speaker device
+Add `-t <target>` to compile for another target, `--release` for release mode.
+
+[source,bash]
+----
+cargo build --bin mobile-karaoke
+----
 
 === Android
 ==== Setup (do once)
+Make sure you have the Android SDK, there's 2 ways:
+
+. Use the Android Studio IDE, which manages that for you.
+. Install https://developer.android.com/tools[Android Command-line tools], and add it to PATH.
+.. Then, `android sdk install` (`Path` column):
++
+[%autowidth%header]
+|===
+|Path |Version | Description
+
+|`build-tools/37.0.0`
+|37.0.0
+|Android SDK Build-Tools 37
+
+|`cmdline-tools/latest`
+|24.0.0
+|Android SDK Command-line Tools (latest)
+
+|`ndk/30.0.16248370`
+|30.0.16248370
+|NDK (Side by side) 30.0.16248370
+
+|`platform-tools`
+|37.0.3
+|Android SDK Platform-Tools
+
+|`platforms/android-37.2`
+|2.0.0
+|Android SDK Platform 37.2
+
+|`sources/android-37.2`
+|1.0.0
+|Sources for Android 37.2
+|===
+
 [source,bash]
 ----
 cargo install cargo-ndk   # binstall is faster if you have that
@@ -27,7 +65,7 @@ rustup target add aarch64-linux-android armv7-linux-androideabi
 adb devices   # Verify that an Android device is connected
 ----
 
-==== Build
+==== Build and install
 Run from link:/apps/android[`/apps/android`].
 [source,bash]
 ----

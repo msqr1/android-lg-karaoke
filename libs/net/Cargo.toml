@@ -1,6 +1,6 @@
 [package]
 name = "net"
-description = "Networking"
+description = "Shared networking"
 version.workspace = true
 readme.workspace = true
 repository.workspace = true

@@ -84,7 +84,7 @@ suspend fun captureImgProxy(
     )
   }
 
-class QRViewModel : ViewModel() {
+class QrViewModel : ViewModel() {
   private val _surfaceReqs = MutableStateFlow<SurfaceRequest?>(null)
   val surfaceReqs: StateFlow<SurfaceRequest?> = _surfaceReqs.asStateFlow()
 
@@ -221,8 +221,8 @@ class QRViewModel : ViewModel() {
 }
 
 @Composable
-fun QRScreen(
-  v: QRViewModel = viewModel(),
+fun QrScreen(
+  v: QrViewModel = viewModel(),
   onConnected: () -> Unit,
   modifier: Modifier = Modifier,
 ) {

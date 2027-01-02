@@ -5,7 +5,7 @@ Mobile devices as microphones that plays to a speaker device thru LAN WiFi for k
 * Learn mobile app development with native backing.
 * Learn native app development.
 * Review socket programming (https://github.com/msqr1/Squares-playground[last time] was 2023).
-* Learn some authentication flows.
+* Learn some cryptography.
 
 == Supported mobile devices
 This needs a GUI, so only some mobile devices are supported, see below.
@@ -15,5 +15,5 @@ Must have a working microphone, and working WiFi.
 Download the app through https://developer.android.com/tools/adb[adb].
 
 == Supported speaker devices
-Since this a headless daemon any platform works as long as one compiles and links correctly.
+This a headless daemon, works on any MacOS, Linux, and Windows.
 Must have working speakers, working WiFi, and a *Unicode terminal* (for QR codes).

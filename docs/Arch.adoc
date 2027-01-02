@@ -21,16 +21,13 @@ of current playback.
 === Management
 
 * The speaker device owns the authoritative session registry.
-* The first connected phone becomes master.
-* The master approves subsequent connections.
-* When the master disconnects, the next connected phone becomes master.
 * The speaker device continues managing all audio sessions independently.
 * Connection management uses TCP.
 
 == Audio and mixing
 
 * Audio capture occurs on the phone.
-* Audio transmission uses UDP.
+* Audio transmission uses UDP and is encrypted.
 * Effects of *volume* and *echo* per phone.
 * Effects controls transmission uses TCP.
 * Audio reception and mixing (applying effects) occur on the speaker device.
@@ -38,13 +35,13 @@ of current playback.
 
 == Architecture
 === Mobile devices (clients)
-=== Main UI thread
+=== UI thread
 
 * Self-explanatory
 
 === Controls thread
 
-* Executes commands from main UI thread.
+* Executes commands from UI thread.
 * Relays effects controls to speaker device.
 * Manages the audio thread.
 
@@ -53,11 +50,18 @@ of current playback.
 * Record audio from microphone and sends it to speaker device.
 
 === Speaker device (server)
-=== Main daemon thread
+=== CLI thread
 
+* Start the daemon process.
+* Relay user commands to daemon process.
+
+=== Daemon process
+
+* Respond to executable runs.
 * Manages connections.
 * Receives mixing controls from mobile devices.
 * Manages the audio thread.
+* Times out in 5 mins when there's no connection.
 
 === Audio thread
 
@@ -69,7 +73,7 @@ of current playback.
 .
 ├── apps                # User-facing
 │   ├── android         # Android mobile app
-│   └── spkr-device     # Speaker device daemon
+│   └── spkr-device     # Speaker device server
 ├── docs
 ├── libs
 │   ├── android-native  # Native backing of Android mobile app
@@ -77,3 +81,9 @@ of current playback.
 └── tools
     └── uniffi-bindgen  # UniFFI bindings generator
 ----
+
+== Future additions
+=== Human approval
+* 1st connection requires approval on speaker device, then it becomes master.
+* The master approves subsequent connections.
+* When the master disconnect, the next connected mobile device becomes master.

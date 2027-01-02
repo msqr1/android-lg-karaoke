@@ -46,7 +46,7 @@ class MicViewModel : ViewModel() {
     echo = newEcho.fastRoundToInt()
   }
 
-  fun applyEffects() {
+  fun applyFx() {
     prevGain = gain
     prevEcho = echo
   }
@@ -123,9 +123,9 @@ fun MicScreen(
       }
       Button(
         enabled = v.hasUnsavedChanges,
-        onClick = v::applyEffects,
+        onClick = v::applyFx,
       ) {
-        Text("Apply effects")
+        Text("Apply Fx")
       }
     }
   }

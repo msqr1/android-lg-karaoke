@@ -38,7 +38,7 @@ sealed interface Route {
   data object Home : Route
 
   @Serializable
-  data object QR : Route
+  data object Qr : Route
 
   @Serializable
   data object Mic : Route
@@ -50,7 +50,7 @@ sealed interface Route {
     get() =
       when (this) {
         Home -> "Mobile Karaoke"
-        QR -> "Scan QR"
+        Qr -> "Scan QR"
         Mic -> "Microphone"
         Settings -> "Settings"
       }
@@ -68,7 +68,7 @@ class MainActivity : ComponentActivity() {
         val currRoute: Route? =
           when {
             currDst?.hasRoute<Route.Home>() == true -> Route.Home
-            currDst?.hasRoute<Route.QR>() == true -> Route.QR
+            currDst?.hasRoute<Route.Qr>() == true -> Route.Qr
             currDst?.hasRoute<Route.Mic>() == true -> Route.Mic
             currDst?.hasRoute<Route.Settings>() == true -> Route.Settings
             else -> null
@@ -131,7 +131,7 @@ class MainActivity : ComponentActivity() {
               ) {
                 composable<Route.Home> {
                   HomeScreen(
-                    onScanClick = { navCtrlr.navigate(Route.QR) { launchSingleTop = true } },
+                    onScanClick = { navCtrlr.navigate(Route.Qr) { launchSingleTop = true } },
                     modifier = Modifier.fillMaxSize(),
                   )
                 }
@@ -140,11 +140,11 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                   )
                 }
-                composable<Route.QR> {
-                  QRScreen(
+                composable<Route.Qr> {
+                  QrScreen(
                     onConnected = {
                       navCtrlr.navigate(Route.Mic) {
-                        popUpTo<Route.QR> { inclusive = true }
+                        popUpTo<Route.Qr> { inclusive = true }
                       }
                     },
                     modifier = Modifier.fillMaxSize(),

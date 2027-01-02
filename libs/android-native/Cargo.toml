@@ -1,6 +1,6 @@
 [package]
 name = "android-native"
-description = "Native backing of Android frontend"
+description = "Native backing of Android mobile app"
 version.workspace = true
 readme.workspace = true
 repository.workspace = true
