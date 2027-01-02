@@ -1,4 +1,4 @@
-package com.mobilekaraoke.mic
+package mobilekaraoke.mic
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

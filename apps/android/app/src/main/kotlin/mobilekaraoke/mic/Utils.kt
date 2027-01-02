@@ -1,4 +1,4 @@
-package com.mobilekaraoke.mic
+package mobilekaraoke.mic
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp

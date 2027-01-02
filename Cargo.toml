@@ -4,7 +4,7 @@ members = [
   "libs/android-native",
   "libs/net",
   "libs/uniffi-bindgen",
-  "sys/rooted-lg",
+  "sys/rooted-lg-tv",
 ]
 
 [workspace.package]

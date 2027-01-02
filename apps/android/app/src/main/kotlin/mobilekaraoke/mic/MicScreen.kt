@@ -1,4 +1,4 @@
-package com.mobilekaraoke.mic
+package mobilekaraoke.mic
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints

@@ -68,9 +68,9 @@ of current playback.
 ---
 ├── apps                # Graphical (GUI) frontends/clients
 │   └── android         # Android frontend
-├── libs                # Reusable native components
+├── libs                # w components
 │   ├── android-native  # Native backing of Android frontend
-│   └── net             # Shared networking
+│   └── net             # Networking
 └── sys                 # Headless (CLI) backends/servers
-    └── rooted-lg       # Rooted LG TV backend
+    └── rooted-lg-tv    # Rooted LG TV backend
 ---

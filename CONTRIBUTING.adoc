@@ -7,15 +7,37 @@ This page gets you from zero to a working build and hopefully a passing test run
 Everything else lives in link:/docs/[`docs/`].
 
 == Quick start
-=== Android native
+No emulators!
+
+=== All
 [source,bash]
 ----
-cd libs/android-native
-cargo install cargo-ndk   # binstall is faster if you have that
+# UniFFI bindgen binary
+cargo build -p uniffi-bindgen --release
+
+# Rooted LG TV
+rustup target add aarch64-unknown-linux-musl armv7-unknown-linux-musleabihf
 ----
 
+=== Rooted LG TV
+
 === Android
+==== Setup (do once)
 [source,bash]
 ----
+cargo install cargo-ndk   # binstall is faster if you have that
+rustup target add aarch64-linux-android armv7-linux-androideabi
+adb devices   # Verify that Android device is connected
 cd apps/android
+----
+==== Build
+[source,bash]
+----
+# Debug
+./gradlew assembleDebug
+adb install app/build/outputs/apk/debug/app-debug.apk
+
+# Release
+./gradlew assembleRelease
+adb install app/build/outputs/apk/release/app-release.apk
 ----

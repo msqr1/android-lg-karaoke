@@ -1,4 +1,4 @@
-package com.mobilekaraoke.mic
+package mobilekaraoke.mic
 
 import android.Manifest
 import android.content.pm.PackageManager

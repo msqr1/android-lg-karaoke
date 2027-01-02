@@ -1,4 +1,4 @@
-package com.mobilekaraoke.mic
+package mobilekaraoke.mic
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -197,9 +197,8 @@ class QRViewModel : ViewModel() {
               _status.value = "Unable to read QR code. Please retry."
               return@launch
             }
-          // try_connect
-          _status.value = ""
-          onConnected()
+          _status.value = `add`(2, 3).toString()
+          // onConnected()
         } finally {
           bitmap.recycle()
         }

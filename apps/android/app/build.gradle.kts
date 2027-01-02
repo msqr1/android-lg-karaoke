@@ -2,6 +2,18 @@ import org.gradle.api.attributes.Bundling
 import org.gradle.api.attributes.Category
 import org.gradle.api.attributes.DocsType
 import org.gradle.api.attributes.Usage
+import javax.inject.Inject
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.TaskAction
+import org.gradle.kotlin.dsl.register
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.Internal
 
 plugins {
   alias(libs.plugins.android.application)
@@ -11,7 +23,7 @@ plugins {
 }
 
 android {
-  namespace = "com.mobilekaraoke.mic"
+  namespace = "mobilekaraoke.mic"
   compileSdk {
     version =
       release(37) {
@@ -21,7 +33,7 @@ android {
   buildToolsVersion = "37.0.0"
 
   defaultConfig {
-    applicationId = "com.mobilekaraoke.mic"
+    applicationId = "mobilekaraoke.mic"
     minSdk = 26
     targetSdk = 37
 
@@ -105,4 +117,93 @@ tasks.register<EnsureSrcsTask>("ensureSrcs") {
         sourceFiles.from(view.artifacts.artifactFiles)
       }
     }
+}
+
+abstract class NativeBindingsTask : DefaultTask() {
+
+  @get:Inject
+  abstract val execOps: ExecOperations
+
+  @get:Internal
+  abstract val repoRoot: DirectoryProperty
+
+  @get:Input
+  abstract val release: Property<Boolean>
+
+  @get:InputDirectory
+  abstract val androidNativeDir: DirectoryProperty
+
+  @get:OutputDirectory
+  abstract val jniLibsDir: DirectoryProperty
+
+  @get:OutputDirectory
+  abstract val bindingsDir: DirectoryProperty
+
+  @TaskAction
+  fun run() {
+    val repoRootFile = repoRoot.get().asFile
+    val jniDirFile = jniLibsDir.get().asFile
+    val bindingsDirFile = bindingsDir.get().asFile
+    jniDirFile.mkdirs()
+    bindingsDirFile.mkdirs()
+
+    val buildCmd = mutableListOf(
+      "cargo", "ndk", "build",
+      "-o", jniDirFile.absolutePath,
+      "-t", "arm64-v8a",
+      "-t", "armeabi-v7a",
+      "-p", "android-native"
+    )
+    if (release.get()) {
+      buildCmd += "--release"
+    }
+
+    execOps.exec {
+      workingDir(repoRootFile)
+      commandLine(buildCmd)
+    }
+
+    val bindgenCmd = mutableListOf(
+      repoRoot.file("target/release/kotlin-jni").get().asFile.absolutePath,
+      "bindings",
+      "src:android-native",
+      bindingsDirFile.absolutePath
+    )
+
+    execOps.exec {
+      workingDir(repoRootFile)
+      commandLine(bindgenCmd)
+    }
+  }
+}
+
+androidComponents {
+  onVariants { variant ->
+    val rootDirProvider = rootProject.layout.projectDirectory.dir("../..")
+    val taskProvider = tasks.register<NativeBindingsTask>("ensureNativeBindings${variant.name.replaceFirstChar { it.uppercase() }}") {
+      release.set(variant.buildType == "release")
+      repoRoot.set(rootDirProvider)
+      androidNativeDir.set(rootDirProvider.dir("libs/android-native"))
+      jniLibsDir.set(layout.buildDirectory.dir("generated/native/jniLibs/${variant.name}"))
+      bindingsDir.set(layout.buildDirectory.dir("generated/native/src"))
+    }
+    variant.sources.kotlin?.addGeneratedSourceDirectory(
+      taskProvider,
+      NativeBindingsTask::bindingsDir
+    )
+    variant.sources.jniLibs?.addGeneratedSourceDirectory(
+      taskProvider,
+      NativeBindingsTask::jniLibsDir
+    )
+  }
+}
+android {
+  buildTypes {
+    release {
+      signingConfig = signingConfigs.getByName("debug")
+      optimization {
+        enable = true
+      }
+    }
+  }
 }

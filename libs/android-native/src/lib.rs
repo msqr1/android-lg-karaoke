@@ -1,7 +1,8 @@
 use uniffi;
+uniffi::setup_scaffolding!();
 include!(concat!(env!("OUT_DIR"), "/uniffi_bindgen_kotlin_jni.uniffi.rs"));
 
 #[uniffi::export]
-fn add(a: u32, b: u32) -> u32 {
+fn add(a: i32, b: i32) -> i32 {
   a + b
 }
